@@ -64,7 +64,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         window = NSWindow(contentRect:face.bounds, styleMask:[.titled,.closable,.resizable,.miniaturizable,.fullSizeContentView],
                           backing:.buffered, defer:false)
-        window.title = "Agents BMO"
+        window.title = "Agent BMO"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true
@@ -88,10 +88,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         face.setAccessibilityLabel("BMO’s face")
         let main = NSMenu()
         let app = NSMenu()
-        add(app, "About Agents BMO", #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
+        add(app, "About Agent BMO", #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
         app.addItem(.separator())
-        add(app, "Hide Agents BMO", #selector(NSApplication.hide(_:)), "h", .command)
-        add(app, "Quit Agents BMO", #selector(NSApplication.terminate(_:)), "q", .command)
+        add(app, "Hide Agent BMO", #selector(NSApplication.hide(_:)), "h", .command)
+        add(app, "Quit Agent BMO", #selector(NSApplication.terminate(_:)), "q", .command)
         main.addItem(withTitle:"", action:nil, keyEquivalent:"").submenu = app
         let controls = NSMenu(title:"Face")
         add(controls,"Listen for “Hey BMO”",#selector(toggleVoice),"v")

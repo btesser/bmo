@@ -107,7 +107,7 @@ final class VoiceSession {
             do {
                 if typed == nil && recording == nil {
                     guard await AVCaptureDevice.requestAccess(for:.audio) else {
-                        throw VoiceError("Allow Agents BMO in System Settings → Privacy & Security → Microphone, then try again.")
+                        throw VoiceError("Allow Agent BMO in System Settings → Privacy & Security → Microphone, then try again.")
                     }
                 }
                 try Task.checkCancellation()

@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>FaceApp</string>
-<key>CFBundleName</key><string>Agents BMO</string>
-<key>CFBundleDisplayName</key><string>Agents BMO</string>
+<key>CFBundleName</key><string>Agent BMO</string>
+<key>CFBundleDisplayName</key><string>Agent BMO</string>
 <key>CFBundleIdentifier</key><string>local.bmo.face</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>Face.icns</string>
