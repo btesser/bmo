@@ -1,4 +1,4 @@
-"""Run with the BMO Face Python environment, then rebuild the app."""
+"""Run with the Agents BMO Python environment, then rebuild the app."""
 from pathlib import Path
 import sys
 

@@ -1,10 +1,10 @@
-# BMO Face
+# Agents BMO
 
 Build on macOS with Xcode using `bash build.sh`. This source release excludes recordings and trained models. Voice features require a separate Studio setup. Supply your own Resources/Noire.wav for the demo and preview script.
 
 **Security warning** ChatGPT tools can run unsandboxed commands as your Mac user. Only enable them in a trusted environment. Anyone nearby can trigger voice requests.
 
-Open **BMO Face.app** on this Mac. The entire display is the face. Double-click or press **F** for full screen. Right-click anywhere to open the Face menu. A single click gives you a wink.
+Open **Agents BMO.app** on this Mac. The entire display is the face. Double-click or press **F** for full screen. Right-click anywhere to open the Face menu. A single click gives you a wink.
 
 | Key | Action |
 |---|---|
@@ -25,7 +25,7 @@ Choose **Face → Audio Output** to route dialogue and dropped clips directly to
 
 ## Talk to BMO
 
-1. With BMO Face open, press **V** or right-click and choose **Listen for “Hey BMO”**. Allow microphone access the first time. Wait for **Say “Hey BMO”**. The hint fades after four seconds. Listening continues while the app is running, even in the background.
+1. With Agents BMO open, press **V** or right-click and choose **Listen for “Hey BMO”**. Allow microphone access the first time. Wait for **Say “Hey BMO”**. The hint fades after four seconds. Listening continues while the app is running, even in the background.
 2. Say **“Hey BMO, what game should we play?”** Pronounce BMO “Bee-mo.” You can also say **“Hey BMO”** by itself and wait for **Listening…** before asking. Pause at the end of your question. Speech recognition runs locally in English and checks for the wake phrase at the start of each utterance. It can mishear you or wake on another person's voice.
 3. BMO thinks, renders a short reply with the trained voice, then moves their mouth to the sound. The mic pauses during generation and playback. Wait for **Listening…** and ask a follow-up without the wake phrase.
 4. Say **“Go to sleep”** while BMO is listening or wait 12 seconds without speaking. This clears recent turns and returns to wake listening. Press **V** or **R** to shut off the microphone and stop a reply immediately. Playing a clip or selecting an expression also ends voice mode.

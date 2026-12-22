@@ -6,7 +6,7 @@ swift build --scratch-path "$build" -c release
 bin="$(swift build --scratch-path "$build" -c release --show-bin-path)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-app="$work/BMO Face.app"
+app="$work/Agents BMO.app"
 icons="$work/Face.iconset"
 mkdir -p "$icons" "$app/Contents/"{MacOS,Resources}
 "$bin/RenderDemo" icon "$work/icon.png"
@@ -23,5 +23,5 @@ for clip in Resources/Waiting/*.wav; do if [[ -f "$clip" ]]; then cp "$clip" "$a
 cp "$bin/FaceApp" "$app/Contents/MacOS/"
 codesign --force --sign - "$app"
 COPYFILE_DISABLE=1 cp -R "$app" .
-codesign --verify --strict "BMO Face.app"
-echo "$PWD/BMO Face.app"
+codesign --verify --strict "Agents BMO.app"
+echo "$PWD/Agents BMO.app"
