@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+._*
+.DS_Store
+*.app/
+
+.env*
+*.wav
+*.pth
+*.mp4
+*.mp3
+*.pem
+__pycache__/
