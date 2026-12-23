@@ -19,10 +19,8 @@
 
 Two projects in one repo:
 
-| | |
-|---|---|
-| 🎮 **Agent BMO** | A full-screen Swift app. It listens for its name, thinks, and replies with synced mouth movement. |
-| 🎙️ **[BMO Studio](Studio/)** | The voice behind it. Type a line or convert a recording, all on your Mac. **The trained voice model is included.** |
+- 🎮 **Agent BMO** is a full-screen Swift app. It listens for its name, thinks, and replies with synced mouth movement.
+- 🎙️ **[BMO Studio](Studio/)** is the voice behind it. Type a line or convert a recording, all on your Mac. **The trained voice model is included.**
 
 ## Fourteen moods, one key each
 
@@ -71,13 +69,15 @@ Reopen the app, press **V**, allow the microphone and say **“Hey BMO, what gam
 
 **Take it elsewhere.** `BMO_v2.pth` works in RVC v2 hosts.
 
-```sh
-open "Studio/BMO Studio.command"
-```
-
 [Studio guide, command line and model details →](Studio/README.md)
 
 <br clear="both">
+
+After running `Studio/setup.sh`, open it with:
+
+```sh
+open "Studio/BMO Studio.command"
+```
 
 ## How it works
 
@@ -89,7 +89,7 @@ flowchart LR
     rvc --> face([Voice and face])
 ```
 
-Listening, transcription and speech all run on your Mac. Only the text of a question leaves it, and only if you choose a cloud model.
+Listening, transcription and speech always run on your Mac, and audio never leaves it. If you choose a cloud model, your text goes to OpenAI. **ChatGPT & Tools** can also send tool inputs and results, including file contents.
 
 | Brain | Where it runs | Good for |
 |---|---|---|
