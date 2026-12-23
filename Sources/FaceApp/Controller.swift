@@ -4,6 +4,19 @@ import BMOFace
 import UniformTypeIdentifiers
 
 final class Screen: FaceView {
+    var display = WorkDisplay()
+    var advanced = UserDefaults.standard.bool(forKey:"AdvancedMode")
+    var working = false
+    var showingReply = false
+    var consoleVisible: Bool { advanced && (working || showingReply) }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard working || consoleVisible, let c = NSGraphicsContext.current?.cgContext else { return }
+        display.draw(in:c, bounds:bounds, time:ProcessInfo.processInfo.systemUptime,
+                     advanced:advanced, working:working)
+    }
+
     var drop: ((URL) -> Void)?
     var tap: (() -> Void)?
     override var acceptsFirstResponder: Bool { true }
@@ -96,6 +109,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let controls = NSMenu(title:"Face")
         add(controls,"Listen for “Hey BMO”",#selector(toggleVoice),"v")
         add(controls,"Type a Question…",#selector(askTyped),"t",.command)
+        add(controls,"Advanced Mode",#selector(toggleAdvanced),"a")
         add(controls,"Speak While Thinking",#selector(toggleWaitingLines)).state = sayWaitingLines ? .on : .off
         add(controls,"Use ChatGPT & Tools",#selector(useChatGPT))
         add(controls,"Use On-Device Model",#selector(useLocal))
@@ -167,7 +181,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let field = NSTextField(frame:NSRect(x:0,y:0,width:340,height:26))
         field.placeholderString = "What should we play today?"
-        prompt(alert, field:field, button:connected ? "Run with ChatGPT" : "Ask") { [weak self] text in self?.startVoice(typed:text) }
+        prompt(alert, field:field, button:"Ask") { [weak self] text in self?.startVoice(typed:text) }
     }
 
     @objc private func useChatGPT() {
@@ -229,10 +243,18 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             case #selector(useChatGPT): item.state = connected ? .on : .off
             case #selector(useLocal): item.state = !connected && apiKey == nil ? .on : .off
             case #selector(useOpenAI): item.state = apiKey == nil ? .off : .on
+            case #selector(toggleAdvanced): item.state = face.advanced ? .on : .off
             case #selector(toggleWaitingLines): item.state = sayWaitingLines ? .on : .off
             default: break
             }
         }
+    }
+
+    @objc private func toggleAdvanced() {
+        face.advanced.toggle()
+        UserDefaults.standard.set(face.advanced, forKey:"AdvancedMode")
+        face.needsDisplay = true
+        updateVoiceMenu()
     }
 
     private func startVoice(typed: String? = nil) {
@@ -243,8 +265,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         session.conversation.activity = { [weak self] tool in
             let label = tool.hasPrefix("t3_code.") ? "T3 Code" : (tool == "Mac" ? "this Mac" : "connected tools")
+            self?.face.display.log("> " + tool)
             self?.status.stringValue = "Working with \(label)…"
         }
+        session.replyReady = { [weak self] text in self?.face.display.reply(text) }
+        session.progress = { [weak self] text in self?.face.display.log(text) }
         voice = session
         updateVoiceMenu()
         session.nextWaitingLine = { [weak self] in
@@ -253,6 +278,19 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         session.changed = { [weak self] state in
             guard let self else { return }
+            let working = state == .starting || state == .thinking
+            if working && !self.face.working { self.face.display.begin(at:self.now) }
+            self.face.working = working
+            self.face.showingReply = state == .speaking
+            if state == .starting {
+                self.face.display.log("> Starting BMO...")
+                if let typed { self.face.display.log("YOU> " + typed) }
+            } else if state == .thinking {
+                self.face.display.log("> Thinking...")
+            } else if !self.face.showingReply {
+                self.face.display.clear()
+            }
+            self.face.needsDisplay = true
             self.expression = state == .listening ? .listening :
                 (state == .starting || state == .thinking ? .thinking : .idle)
             self.start = self.now
@@ -273,6 +311,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func selectExpression(_ sender: NSMenuItem) {
         if voice != nil || (player != nil && track == nil) { stop() }
+        face.working = sender.tag == Expression.allCases.firstIndex(of:.thinking)
+        if face.working {
+            face.display.begin(at:now)
+            face.display.log("> Animation preview")
+        } else { face.display.clear() }
+        face.needsDisplay = true
         show = false; expression = Expression.allCases[sender.tag]; start = now; tapTime = nil
     }
     @objc private func toggleFollow() {
@@ -291,6 +335,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         loading?.cancel(); loading = nil
         player?.stop(); player = nil; track = nil
         voice?.stop(); voice = nil
+        face.working = false
+        face.showingReply = false
+        face.display.clear()
+        face.needsDisplay = true
         statusUntil = 0
         updateVoiceMenu()
     }
@@ -302,7 +350,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if let voice, !voice.playbackFinished() { reset() }
         }
         guard window.isVisible else { return }
-        status.isHidden = now >= statusUntil
+        status.isHidden = face.consoleVisible || now >= statusUntil
+        if face.working { face.display.advance(at:now) }
+        if face.working || face.consoleVisible { face.needsDisplay = true }
         let time = now
         var pose = show ? Showcase.frame(at:time-start) : Performance(expression,time:time-start)
         if follow {
@@ -313,6 +363,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let player {
             if player.isPlaying {
                 let t = player.currentTime
+                if face.showingReply && player.duration > 0 {
+                    face.display.playbackFraction = t / player.duration
+                }
                 if let track {
                     let cue = track.cue(at:t)
                     pose.mouth = cue.mouth; pose.emphasis = cue.emphasis

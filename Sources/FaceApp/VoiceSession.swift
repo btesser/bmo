@@ -70,6 +70,8 @@ final class VoiceSession {
     }
     private struct Event: Decodable { let event: String; let text: String? }
 
+    var replyReady: (String) -> Void = { _ in }
+    var progress: (String) -> Void = { _ in }
     var changed: (State) -> Void = { _ in }
     var failed: (Error) -> Void = { _ in }
     var play: (URL, SpeechTrack) throws -> Void = { _,_ in }
@@ -172,9 +174,14 @@ final class VoiceSession {
     private func answer(_ question: String) async throws {
         state = .thinking
         try Task.checkCancellation()
-        if typed == nil { scheduleWaitingLine() }
+        if typed == nil {
+            progress("YOU> " + question)
+            scheduleWaitingLine()
+        }
         let reply = try await conversation.answer(question)
         try Task.checkCancellation()
+        replyReady(reply)
+        progress("> Preparing speech...")
         input?.say(reply)
     }
 
@@ -195,6 +202,7 @@ final class VoiceSession {
     }
 
     private func speak(_ cues: SpeechTrack) throws {
+        progress("> Speaking")
         state = .speaking
         try play(output, cues)
     }
