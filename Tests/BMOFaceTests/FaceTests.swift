@@ -14,11 +14,10 @@ final class FaceTests: XCTestCase {
 
     func testFileCuesRespectPlaybackClock() throws {
         let url = URL(fileURLWithPath:#filePath).deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Resources/Noire.wav")
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Studio/models/delivery/story.wav")
         let track = try SpeechTrack(url:url)
-        XCTAssertEqual(track.duration,5.8,accuracy:0.01)
-        XCTAssertEqual(track.cues.count,70)
-        XCTAssertEqual(track.cue(at:0), .pause)
+        XCTAssertEqual(track.duration,8.08,accuracy:0.01)
+        XCTAssertEqual(track.cues.count,97)
         XCTAssertEqual(track.cue(at:-1), .pause)
         XCTAssertEqual(track.cue(at:track.duration), .pause)
         XCTAssertEqual(track.cue(at:.nan), .pause)

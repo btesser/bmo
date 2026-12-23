@@ -1,0 +1,14 @@
+{
+  "story": {
+    "source": "synthetic",
+    "transcript": "I packed a tiny suitcase for the moon. It has one sock, two crackers, and a map I drew myself. Do you want to come with me?"
+  },
+  "play": {
+    "source": "synthetic",
+    "transcript": "I found a button under the couch! It is round, and very brave. Maybe it belongs to a little robot. I will keep it safe!"
+  },
+  "robot": {
+    "source": "synthetic",
+    "transcript": "This is the best machine in the whole wide world! It beeps, it boops, and it makes toast! Look at it go! I want to build ten more of them!"
+  }
+}

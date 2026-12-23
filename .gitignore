@@ -7,7 +7,21 @@
 .env*
 *.wav
 *.pth
+*.index
 *.mp4
 *.mp3
 *.pem
 __pycache__/
+
+# Studio downloads and output
+Studio/.venv/
+Studio/.delivery/
+Studio/Renders/
+Studio/models/*
+*.part
+
+# Shipped on purpose: the trained voice, synthetic delivery references and docs media
+!Studio/BMO_v2.pth
+!Studio/models/delivery/
+!Studio/models/delivery/*.wav
+!docs/*.mp4

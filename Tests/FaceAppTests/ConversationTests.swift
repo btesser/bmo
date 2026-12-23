@@ -10,7 +10,10 @@ final class ConversationTests: XCTestCase {
     }
 
     func testWaitingLines() throws {
-        var lines = WaitingLines(directory:resources.appendingPathComponent("Waiting"))
+        let waiting = resources.appendingPathComponent("Waiting")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath:waiting.path),
+                          "Run Tools/render_waiting.py to create the waiting lines")
+        var lines = WaitingLines(directory:waiting)
         let first = try (0..<15).map { _ in try XCTUnwrap(lines.next()) }
         XCTAssertEqual(Set(first).count, 15)
         XCTAssertNotEqual(lines.next(), first.last)
